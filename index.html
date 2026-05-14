@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>变装女王 · 直播间运营后台原型</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-alt: #f8f2f4;
+      --line: #e7eaf1;
+      --text: #172033;
+      --muted: #66708a;
+      --accent: #da476f;
+      --accent-strong: #be3058;
+      --accent-soft: #ffe1e9;
+      --coral: #ff825b;
+      --amber: #ffbf66;
+      --blue-dark: #22314d;
+      --blue-soft: #eef3fb;
+      --green: #23a26d;
+      --green-soft: #ddf7eb;
+      --red: #d54d4d;
+      --red-soft: #ffe2e2;
+      --shadow: 0 18px 50px rgba(27, 40, 79, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max-width: 1480px;
+      --font: "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at top left, rgba(255, 130, 91, 0.14), transparent 22%),
+        radial-gradient(circle at top right, rgba(218, 71, 111, 0.12), transparent 28%),
+        linear-gradient(180deg, #fbfcfe 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      padding: 0;
+      box-shadow: 0 6px 22px rgba(23, 32, 51, 0.08);
+      border-bottom: 1px solid rgba(223, 228, 237, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner,
+    .page {
+      width: min(calc(100% - 40px), var(--max-width));
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      min-height: 72px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #5d8dff 0%, #63d7ff 100%);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(87, 137, 255, 0.22);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+      color: #2b3b57;
+    }
+
+    .brand p,
+    .toolbar-note,
+    .section-subtitle,
+    .field-hint,
+    .meta-strip span,
+    .tiny {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: 18px;
+      flex: 1;
+    }
+
+    .topnav-item {
+      border: 0;
+      background: transparent;
+      color: #55627d;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .topnav-item.active {
+      background: #eaf3ff;
+      color: #2d7ef7;
+      font-weight: 700;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #f4f7fb;
+      border-radius: 14px;
+      border: 1px solid #e5ebf4;
+      color: #4b5a75;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #8c74ff 0%, #4ccdf2 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(102, 122, 255, 0.22);
+    }
+
+    .page {
+      padding: 20px 0 36px;
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card,
+    .panel,
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid rgba(221, 226, 237, 0.88);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card h2,
+    .workspace-head h2,
+    .section-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.15;
+    }
+
+    .hero-card p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 72ch;
+    }
+
+    .hero-badges,
+    .tag-row,
+    .meta-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .metric-cluster {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      padding: 18px 18px 16px;
+      min-height: 116px;
+    }
+
+    .metric-card .label,
+    .section-label,
+    .status-kicker {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .metric-card .value {
+      margin-top: 14px;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .metric-card .meta {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .button,
+    .toolbar-pill,
+    .action-link {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .button:hover,
+    .toolbar-pill:hover,
+    .action-link:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.primary,
+    .toolbar-pill.primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--coral) 100%);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(218, 71, 111, 0.26);
+    }
+
+    .button.secondary,
+    .toolbar-pill.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .button.light {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    .button.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .button.warn {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .button.small,
+    .action-link {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toolbar-pill {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tag,
+    .status-pill,
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .tag.dark,
+    .status-pill.dark {
+      background: rgba(34, 49, 77, 0.12);
+      color: var(--blue-dark);
+    }
+
+    .tag.accent,
+    .status-pill.live,
+    .mini-badge.live {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .tag.coral,
+    .status-pill.generating,
+    .mini-badge.warning {
+      background: #fff0e9;
+      color: #d46a42;
+    }
+
+    .tag.success,
+    .status-pill.success,
+    .mini-badge.success {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.warn,
+    .status-pill.failed,
+    .status-pill.rejected,
+    .mini-badge.danger {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .tag.blue,
+    .status-pill.info {
+      background: var(--blue-soft);
+      color: #3b5d9a;
+    }
+
+    .tag.amber,
+    .status-pill.pending {
+      background: #fff4df;
+      color: #a96a10;
+    }
+
+    .split-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+      gap: 22px;
+    }
+
+    .workspace-head {
+      padding: 28px 28px 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(239, 245, 255, 0.98));
+    }
+
+    .workspace-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .workspace-top p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 70ch;
+    }
+
+    .workspace-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .metric-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-strip .mini-card {
+      background: rgba(255, 255, 255, 0.74);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid rgba(230, 235, 243, 0.9);
+    }
+
+    .mini-card .big {
+      margin-top: 10px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .tabbar,
+    .subtabbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0 18px;
+    }
+
+    .tab,
+    .subtab {
+      border: 0;
+      background: #eff2f7;
+      color: var(--muted);
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active,
+    .subtab.active {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--coral) 100%);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(218, 71, 111, 0.24);
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .table-card {
+      padding: 10px 10px 4px;
+    }
+
+    .tasks-table-card,
+    .review-table-card {
+      padding: 22px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    td {
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .room-cell {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      min-width: 260px;
+    }
+
+    .room-cover,
+    .thumb,
+    .avatar,
+    .preview {
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 12px 22px rgba(35, 49, 77, 0.12);
+    }
+
+    .room-cover {
+      width: 88px;
+      height: 72px;
+    }
+
+    .thumb,
+    .preview {
+      width: 76px;
+      height: 76px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+    }
+
+    .preview.video::after,
+    .room-cover.video::after {
+      content: "▶";
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff;
+      background: rgba(23, 32, 51, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .room-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      white-space: nowrap;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 460px;
+    }
+
+    .actions-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 800;
+      min-width: 56px;
+      flex-shrink: 0;
+    }
+
+    .actions-stack.no-labels .actions-group {
+      padding-left: 0;
+    }
+
+    .actions-group .action-link {
+      padding: 7px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .management-link {
+      background: #f6f8fc;
+      color: #5c6a84;
+      border: 1px solid #e7edf6;
+    }
+
+    .live-toggle.start {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .live-toggle.stop {
+      background: #fff0e9;
+      color: #d46a42;
+    }
+
+    .inline-select {
+      appearance: none;
+      border: 1px solid #e3e8f3;
+      background: #f5f7fb;
+      color: var(--blue-dark);
+      border-radius: 999px;
+      padding: 7px 28px 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #7d8aa5 50%),
+        linear-gradient(135deg, #7d8aa5 50%, transparent 50%);
+      background-position:
+        calc(100% - 16px) calc(50% - 1px),
+        calc(100% - 11px) calc(50% - 1px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      min-width: 96px;
+    }
+
+    .inline-select.status-online {
+      background-color: var(--green-soft);
+      color: var(--green);
+      border-color: #bdeccf;
+    }
+
+    .inline-select.status-gray {
+      background-color: #fff0e9;
+      color: #d46a42;
+      border-color: #ffd5c4;
+    }
+
+    .inline-select.status-offline {
+      background-color: var(--red-soft);
+      color: var(--red);
+      border-color: #ffc8c8;
+    }
+
+    .inline-select.review-pending {
+      background-color: #fff4df;
+      color: #a96a10;
+      border-color: #ffe3a8;
+    }
+
+    .inline-select.review-submitted {
+      background-color: #f1f3f8;
+      color: #6f7b95;
+      border-color: #e2e8f3;
+    }
+
+    .inline-select.review-processing {
+      background-color: #fff0e9;
+      color: #d46a42;
+      border-color: #ffd5c4;
+    }
+
+    .inline-select.review-reject-soft {
+      background-color: #fff2e0;
+      color: #bb7a14;
+      border-color: #ffd8a0;
+    }
+
+    .inline-select.review-rejected {
+      background-color: var(--red-soft);
+      color: var(--red);
+      border-color: #ffc8c8;
+    }
+
+    .inline-select.review-approved {
+      background-color: var(--green-soft);
+      color: var(--green);
+      border-color: #bdeccf;
+    }
+
+    .action-link {
+      background: #f0f3f8;
+      color: var(--blue-dark);
+    }
+
+    .action-link.warn {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .action-link.primary {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-pill,
+    .input-like {
+      border-radius: 999px;
+      background: #f2f5f9;
+      border: 1px solid #e2e8f2;
+      color: var(--muted);
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .list-filter-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .list-filter-item {
+      min-width: 160px;
+    }
+
+    .list-filter-item.narrow {
+      min-width: 138px;
+    }
+
+    .list-filter-item label {
+      display: block;
+      margin: 0 0 8px 4px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+    }
+
+    .list-filter-item .control-input,
+    .list-filter-item .control-select {
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 999px;
+      background: #f2f5f9;
+    }
+
+    .list-filter-item .control-select {
+      padding-right: 44px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #4f6181 50%),
+        linear-gradient(135deg, #4f6181 50%, transparent 50%),
+        linear-gradient(180deg, #d5deec 0%, #d5deec 100%);
+      background-position:
+        calc(100% - 22px) calc(50% - 3px),
+        calc(100% - 14px) calc(50% - 3px),
+        calc(100% - 38px) 50%;
+      background-size: 8px 8px, 8px 8px, 1px 22px;
+      background-repeat: no-repeat;
+      box-shadow: inset -44px 0 0 #eef3fb;
+    }
+
+    .list-filter-button {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid #dbe6f7;
+      background: #f2f5f9;
+      color: #55627d;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .list-filter-button.primary {
+      background: linear-gradient(135deg, #ff7b82 0%, #ff5b6e 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 10px 22px rgba(255, 91, 110, 0.24);
+    }
+
+    .review-toolbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 8px;
+    }
+
+    .panel-toolbar-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 4px 0 16px;
+    }
+
+    .review-toolbar-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-toolbar-copy .section-subtitle {
+      margin: 0;
+      max-width: 64ch;
+    }
+
+    .review-filter-compact {
+      min-width: 112px;
+      max-width: 112px;
+      padding: 8px 10px 10px;
+      border-radius: 16px;
+      background: #f7f9fc;
+      border: 1px solid #e5ebf4;
+      align-self: center;
+    }
+
+    .review-filter-compact label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .review-filter-compact .control-select {
+      min-height: 38px;
+      padding: 8px 30px 8px 12px;
+      font-size: 14px;
+      border-radius: 12px;
+      background-color: #fff;
+    }
+
+    .panel-toolbar-row .review-filter-compact {
+      min-width: 120px;
+      max-width: 120px;
+      padding: 6px 8px 8px;
+      border-radius: 14px;
+      align-self: auto;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+      gap: 22px;
+    }
+
+    .form-section {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field,
+    .stack-field {
+      background: #fbfcff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .stack-field {
+      grid-column: 1 / -1;
+    }
+
+    .field label,
+    .stack-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .field-value,
+    .field-textarea,
+    .code-block,
+    .image-block {
+      border-radius: var(--radius-md);
+      background: #fff;
+      border: 1px solid #e8ecf3;
+      padding: 14px;
+      min-height: 52px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .control-input,
+    .control-select,
+    .control-textarea {
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: #fff;
+      border: 1px solid #e8ecf3;
+      padding: 14px;
+      min-height: 52px;
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .control-textarea {
+      min-height: 136px;
+      resize: vertical;
+    }
+
+    .control-select {
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #7d8aa5 50%),
+        linear-gradient(135deg, #7d8aa5 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 36px;
+    }
+
+    .control-select.status-online {
+      background-color: var(--green-soft);
+      color: var(--green);
+      border-color: #bdeccf;
+    }
+
+    .control-select.status-gray {
+      background-color: #fff0e9;
+      color: #d46a42;
+      border-color: #ffd5c4;
+    }
+
+    .control-select.status-offline {
+      background-color: var(--red-soft);
+      color: var(--red);
+      border-color: #ffc8c8;
+    }
+
+    .control-select.review-pending {
+      background-color: #fff4df;
+      color: #a96a10;
+      border-color: #ffe3a8;
+    }
+
+    .control-select.review-submitted {
+      background-color: #f1f3f8;
+      color: #6f7b95;
+      border-color: #e2e8f3;
+    }
+
+    .control-select.review-processing {
+      background-color: #fff0e9;
+      color: #d46a42;
+      border-color: #ffd5c4;
+    }
+
+    .control-select.review-reject-soft {
+      background-color: #fff2e0;
+      color: #bb7a14;
+      border-color: #ffd8a0;
+    }
+
+    .control-select.review-rejected {
+      background-color: var(--red-soft);
+      color: var(--red);
+      border-color: #ffc8c8;
+    }
+
+    .control-select.review-approved {
+      background-color: var(--green-soft);
+      color: var(--green);
+      border-color: #bdeccf;
+    }
+
+    .field-textarea {
+      min-height: 136px;
+      white-space: pre-wrap;
+    }
+
+    .code-block {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      background: #1e2740;
+      color: #dce5ff;
+      min-height: 160px;
+      white-space: pre-wrap;
+    }
+
+    .image-block {
+      min-height: 156px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: linear-gradient(135deg, #fff 0%, #fff5f8 100%);
+    }
+
+    .image-canvas {
+      width: 110px;
+      height: 110px;
+      border-radius: 18px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 12px 24px rgba(38, 52, 81, 0.14);
+      flex-shrink: 0;
+    }
+
+    .image-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .image-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .upload-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 8px;
+      min-width: 76px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #eef3fb;
+      color: #36558d;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #dbe6f7;
+      white-space: nowrap;
+    }
+
+    .upload-btn input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .hint-text {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 8px;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .status-card {
+      padding: 20px;
+      background: linear-gradient(160deg, #fdfefe 0%, #f4f8ff 100%);
+    }
+
+    .status-card h3,
+    .panel h3,
+    .subsection-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .status-list,
+    .bullet-list,
+    .comment-list,
+    .audit-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-item,
+    .bullet-item,
+    .comment-item,
+    .audit-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .status-item strong,
+    .comment-item strong,
+    .audit-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .split-stack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .summary-tile {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, #fff 0%, #f8fbff 100%);
+      border: 1px solid var(--line);
+    }
+
+    .summary-tile .number {
+      margin-top: 10px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .bot-layout,
+    .queue-layout,
+    .review-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .bot-toggle-card {
+      padding: 22px;
+      background: #ffffff;
+      border: 1px solid #e5ebf4;
+      box-shadow: var(--shadow);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle-chip.off {
+      background: #f3f5f9;
+      color: #6f7b95;
+      border-color: #dfe6f0;
+    }
+
+    .bot-command-panel .section-header {
+      margin-bottom: 14px;
+      padding-top: 2px;
+    }
+
+    .bot-command-panel .section-title {
+      margin-bottom: 0;
+    }
+
+    .bot-command-panel .section-subtitle {
+      margin-top: 6px;
+    }
+
+    .toggle-chip.off .toggle-dot {
+      background: #b7c2d6;
+      box-shadow: 0 0 0 6px rgba(183, 194, 214, 0.16);
+    }
+
+    .toggle-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 6px rgba(35, 162, 109, 0.12);
+    }
+
+    .strategy-card {
+      padding: 22px;
+      background: linear-gradient(145deg, #202b45 0%, #354766 100%);
+      color: #fff;
+    }
+
+    .strategy-card .value-line {
+      margin-top: 16px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .strategy-card p {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, 0.74);
+      line-height: 1.6;
+    }
+
+    .comment-item p,
+    .audit-item p,
+    .bullet-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .line-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .drawer,
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 50;
+    }
+
+    .drawer.active,
+    .modal.active {
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 25, 40, 0.42);
+      backdrop-filter: blur(6px);
+    }
+
+    .drawer-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(540px, 100%);
+      height: 100%;
+      background: #fff;
+      box-shadow: -24px 0 70px rgba(12, 18, 31, 0.18);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+    }
+
+    .drawer.active .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .drawer-header,
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .drawer-header h3,
+    .modal-header h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 0;
+      background: #eff2f8;
+      cursor: pointer;
+      color: var(--blue-dark);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .drawer-body {
+      display: grid;
+      gap: 14px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .drawer-footer,
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .modal-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.98);
+      width: min(560px, calc(100% - 32px));
+      background: #fff;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 28px 80px rgba(12, 18, 31, 0.26);
+      transition: transform 0.2s ease;
+    }
+
+    .modal.active .modal-card {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-body {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 1180px) {
+      .hero-grid,
+      .detail-grid,
+      .split-panel,
+      .metric-strip,
+      .summary-grid,
+      .split-stack {
+        grid-template-columns: 1fr;
+      }
+
+      .form-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .brand-row,
+      .workspace-top,
+      .section-header,
+      .toggle-row,
+      .line-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .workspace-actions,
+      .toolbar-actions {
+        justify-content: flex-start;
+      }
+
+      .topnav {
+        margin-left: 0;
+      }
+
+      .page,
+      .topbar-inner {
+        width: min(calc(100% - 24px), var(--max-width));
+      }
+
+      .hero-card,
+      .workspace-head,
+      .panel,
+      .metric-card {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .room-cell {
+        min-width: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner brand-row">
+        <div class="brand">
+          <div class="brand-badge">运</div>
+          <div>
+            <h1>运营后台</h1>
+          </div>
+        </div>
+        <nav class="topnav" aria-label="一级导航">
+          <button class="topnav-item">预设场景</button>
+          <button class="topnav-item active">虚拟主播</button>
+          <button class="topnav-item">GPU资源</button>
+          <button class="topnav-item">预约管理</button>
+          <button class="topnav-item">邀请码</button>
+          <button class="topnav-item">用户管理</button>
+          <button class="topnav-item">用户组</button>
+          <button class="topnav-item">用户历史</button>
+          <button class="topnav-item">B端用户</button>
+          <button class="topnav-item">操作日志</button>
+        </nav>
+        <div class="toolbar-actions">
+          <div class="user-pill">
+            <div class="user-avatar">共</div>
+            <span>共殷 ▾</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="listPage" class="page active">
+        <div class="section">
+          <div class="section-header">
+            <div>
+              <div class="section-title">虚拟主播直播间列表</div>
+            </div>
+            <div class="actions-row">
+              <button class="button light" data-modal-action="help">使用说明</button>
+              <button class="button primary" data-create-room-page>新建直播间</button>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom:16px;">
+            <div class="filters" style="margin-bottom:0;">
+              <div class="list-filter-grid">
+                <div class="list-filter-item">
+                  <label>标题搜索</label>
+                  <input class="control-input" type="text" placeholder="按标题搜索...">
+                </div>
+                <div class="list-filter-item">
+                  <label>ID</label>
+                  <input class="control-input" type="text" placeholder="多个 ID 用逗号分隔">
+                </div>
+                <div class="list-filter-item narrow">
+                  <label>上线状态</label>
+                  <select class="control-select">
+                    <option selected>全部</option>
+                    <option>上线</option>
+                    <option>灰度</option>
+                    <option>下线</option>
+                  </select>
+                </div>
+                <div class="list-filter-item narrow">
+                  <label>直播状态</label>
+                  <select class="control-select">
+                    <option selected>全部</option>
+                    <option>开始直播</option>
+                    <option>停止直播</option>
+                  </select>
+                </div>
+                <div class="list-filter-item narrow">
+                  <label>审核状态</label>
+                  <select class="control-select">
+                    <option selected>全部</option>
+                    <option>待审核</option>
+                    <option>未提交审核</option>
+                    <option>审核中</option>
+                    <option>不推荐</option>
+                    <option>拒绝</option>
+                    <option>通过</option>
+                  </select>
+                </div>
+                <div class="list-filter-item narrow">
+                  <label>分类</label>
+                  <select class="control-select">
+                    <option selected>全部</option>
+                    <option>传图类</option>
+                    <option>对话类</option>
+                  </select>
+                </div>
+                <div class="list-filter-item narrow">
+                  <label>比例</label>
+                  <select class="control-select">
+                    <option selected>全部</option>
+                    <option>9:16</option>
+                    <option>3:4</option>
+                    <option>16:9</option>
+                    <option>1:1</option>
+                  </select>
+                </div>
+                <div class="list-filter-item narrow">
+                  <label>链路</label>
+                  <select class="control-select">
+                    <option selected>全部</option>
+                    <option>realtime-dance-v2</option>
+                    <option>ugc-diy-tryon-v1</option>
+                    <option>chat-stage-v3</option>
+                  </select>
+                </div>
+                <button class="list-filter-button primary" type="button">搜索</button>
+                <button class="list-filter-button" type="button">清除筛选</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel table-card bot-command-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>直播间</th>
+                    <th>分类</th>
+                    <th>公开状态</th>
+                    <th>上线状态</th>
+                    <th>直播状态</th>
+                    <th>审核状态</th>
+                    <th>排序</th>
+                    <th>创建者ID</th>
+                    <th>更新时间</th>
+                    <th>操作区</th>
+                  </tr>
+                </thead>
+                <tbody id="roomTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="detailPage" class="page">
+        <div class="tabbar" id="detailTabs"></div>
+        <div id="detailContent"></div>
+        <div class="footer-note">Prototype only · 所有数据为示例数据，交互用于模拟真实后台路径</div>
+      </section>
+    </main>
+  </div>
+
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div class="overlay" data-close="drawer"></div>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">侧边抽屉</h3>
+          <p class="section-subtitle" id="drawerSubtitle">用于承接高频编辑和查看动作。</p>
+        </div>
+        <button class="close-btn" data-close="drawer">×</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-footer">
+        <button class="button ghost" data-close="drawer">取消</button>
+        <button class="button primary">保存更改</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="overlay" data-close="modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">确认操作</h3>
+          <p class="section-subtitle" id="modalSubtitle">用于模拟发布、上下线、删除等状态切换。</p>
+        </div>
+        <button class="close-btn" data-close="modal">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="button ghost" data-close="modal">取消</button>
+        <button class="button primary">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gradients = {
+      roomA: "linear-gradient(135deg, #ffc7d9 0%, #ff8b9e 100%)",
+      roomB: "linear-gradient(135deg, #ffd7be 0%, #ff9566 100%)",
+      roomC: "linear-gradient(135deg, #c8d9ff 0%, #6f91ff 100%)",
+      outfit1: "linear-gradient(135deg, #f3a7b6 0%, #d64f73 100%)",
+      outfit2: "linear-gradient(135deg, #ffcf98 0%, #ff8050 100%)",
+      outfit3: "linear-gradient(135deg, #e6b5ff 0%, #9f5fd9 100%)",
+      outfit4: "linear-gradient(135deg, #ffdff0 0%, #ff8bc9 100%)",
+      outfit5: "linear-gradient(135deg, #f3ffcb 0%, #88c65c 100%)",
+      outfit6: "linear-gradient(135deg, #d7f2ff 0%, #5fa9e6 100%)",
+      dance1: "linear-gradient(135deg, #2f3855 0%, #596ea7 100%)",
+      dance2: "linear-gradient(135deg, #2f4c47 0%, #39a37b 100%)",
+      dance3: "linear-gradient(135deg, #63304f 0%, #d95e91 100%)",
+      dance4: "linear-gradient(135deg, #4f355f 0%, #8657e7 100%)",
+      clip1: "linear-gradient(135deg, #ffcfb7 0%, #ff6f7b 100%)",
+      clip2: "linear-gradient(135deg, #e5caff 0%, #9f6df7 100%)",
+      clip3: "linear-gradient(135deg, #c1e6ff 0%, #4f93ff 100%)",
+      clip4: "linear-gradient(135deg, #ffe4ad 0%, #ffa65a 100%)",
+      clip5: "linear-gradient(135deg, #c5ffe7 0%, #53c589 100%)",
+      clip6: "linear-gradient(135deg, #ffd7d7 0%, #ff8686 100%)",
+      avatar1: "linear-gradient(135deg, #f7d2ff 0%, #d083ff 100%)",
+      avatar2: "linear-gradient(135deg, #ffe1b8 0%, #ff9960 100%)",
+      avatar3: "linear-gradient(135deg, #d6f1ff 0%, #6db3e8 100%)"
+    };
+
+    const appData = {
+      rooms: [
+        {
+          id: "LR-001",
+          title: "变装女王 · 热门舞池专场",
+          description: "主打高热服装轮播 + 快节奏舞蹈切换，适合拉新和围观传播。",
+          category: "传图类",
+          publicity: "公开",
+          liveStatus: "开始直播",
+          sortOrder: 1,
+          creatorId: "creator_8421",
+          pipeline: "realtime-dance-v2",
+          updatedAt: "2026-05-11 19:42",
+          status: "上线",
+          reviewStatus: "通过",
+          aspectRatio: "9:16",
+          whitelist: "all_open",
+          groupWhitelist: "idol_ops, growth_cn",
+          thumbnailKey: "roomA",
+          characterKey: "outfit1",
+          systemPrompt: "你是一个自信、俏皮、懂得和观众互动的变装女王主播。保持舞蹈状态，夸张表现切换服装时的惊艳感，并引导围观用户继续点选。",
+          pipelineMetadata: `baseModel: qwen-vision-realtime\nvideoModel: motion-dance-gen-15s\npromptPreset: dazzling-dance-stage-v4\nsafetyReview: image_cloth_only\nfallbackClipPool: enabled`,
+          botEnabled: true,
+          queueConfig: { start: 30, end: 45 },
+          summary: {
+            queueCount: 8,
+            queueDuration: "42s",
+            botCoverage: "63%",
+            avgGen: "18.6s"
+          }
+        },
+        {
+          id: "LR-002",
+          title: "吃播大王",
+          description: "更强调用户上传服装图片与审核任务处理，适合观察生成效果和审核路径。",
+          category: "传图类",
+          publicity: "私密",
+          liveStatus: "停止直播",
+          sortOrder: 6,
+          creatorId: "creator_5120",
+          pipeline: "ugc-diy-tryon-v1",
+          updatedAt: "2026-05-11 17:26",
+          status: "灰度",
+          reviewStatus: "审核中",
+          aspectRatio: "3:4",
+          whitelist: "ugc_beta_users",
+          groupWhitelist: "safety_ops, creator_lab",
+          thumbnailKey: "roomB",
+          characterKey: "outfit6",
+          systemPrompt: "你是实验感很强的 AI 换装主播，面对用户上传的 DIY 服装要保持好奇和夸赞语气，让人愿意继续尝试。",
+          pipelineMetadata: `baseModel: dress-lab-pro\nvideoModel: dance-lite-15s\npromptPreset: lab-playful-v2\nsafetyReview: manual_plus_auto\nfallbackClipPool: disabled`,
+          botEnabled: true,
+          queueConfig: { start: 30, end: 45 },
+          summary: {
+            queueCount: 3,
+            queueDuration: "17s",
+            botCoverage: "12%",
+            avgGen: "21.4s"
+          }
+        },
+        {
+          id: "LR-003",
+          title: "占星师",
+          description: "以角色感和评论互动为主，服装切换频次较低，用于展示分类切换对 UI 的影响。",
+          category: "对话类",
+          publicity: "公开",
+          liveStatus: "停止直播",
+          sortOrder: 11,
+          creatorId: "creator_1998",
+          pipeline: "chat-stage-v3",
+          updatedAt: "2026-05-10 23:08",
+          status: "下线",
+          reviewStatus: "待审核",
+          aspectRatio: "16:9",
+          whitelist: "all_open",
+          groupWhitelist: "chat_ops",
+          thumbnailKey: "roomC",
+          characterKey: "outfit3",
+          systemPrompt: "你是一个会接评论、会打趣观众、偶尔切换服装气氛的夜场虚拟主播。整体语气更轻、更会聊天。",
+          pipelineMetadata: `baseModel: chat-charmer\nvideoModel: stage-loop-8s\npromptPreset: host-night-show-v3\nsafetyReview: comment_text_filter\nfallbackClipPool: enabled`,
+          botEnabled: false,
+          queueConfig: { start: 30, end: 45 },
+          summary: {
+            queueCount: 0,
+            queueDuration: "0s",
+            botCoverage: "0%",
+            avgGen: "n/a"
+          }
+        }
+      ],
+      outfits: [
+        { id: "OUT-101", name: "霓虹羽毛裙", preset: true, bot: true, status: "Online", key: "outfit1" },
+        { id: "OUT-102", name: "珊瑚机车套装", preset: true, bot: true, status: "Online", key: "outfit2" },
+        { id: "OUT-103", name: "糖果偶像制服", preset: true, bot: false, status: "Online", key: "outfit4" },
+        { id: "OUT-104", name: "午夜紫电礼服", preset: false, bot: true, status: "Gray", key: "outfit3" },
+        { id: "OUT-105", name: "青柠泳池辣妹装", preset: true, bot: true, status: "Online", key: "outfit5" },
+        { id: "OUT-106", name: "冰蓝未来感外套", preset: false, bot: false, status: "Offline", key: "outfit6" },
+        { id: "OUT-107", name: "DIY 上传示意服装", preset: false, bot: false, status: "Review", key: "roomB" }
+      ],
+      dances: [
+        { id: "DAN-201", name: "热舞开场 Wave", duration: "15s", preset: true, bot: true, status: "Online", key: "dance1" },
+        { id: "DAN-202", name: "甜辣扭胯 Snap", duration: "15s", preset: true, bot: true, status: "Online", key: "dance3" },
+        { id: "DAN-203", name: "女团换装 Shuffle", duration: "15s", preset: true, bot: false, status: "Gray", key: "dance2" },
+        { id: "DAN-204", name: "夜店转身 Drop", duration: "12s", preset: false, bot: true, status: "Online", key: "dance4" },
+        { id: "DAN-205", name: "实验室试穿 Pose", duration: "15s", preset: false, bot: false, status: "Offline", key: "dance2" }
+      ],
+      pregeneratedVideos: [
+        { id: "VID-301", outfitId: "OUT-101", danceId: "DAN-201", duration: "15s", weight: 24, generation: "生成成功", preset: true, bot: true, status: "Online", key: "clip1" },
+        { id: "VID-302", outfitId: "OUT-102", danceId: "DAN-202", duration: "15s", weight: 18, generation: "生成成功", preset: true, bot: true, status: "Online", key: "clip2" },
+        { id: "VID-303", outfitId: "OUT-103", danceId: "DAN-203", duration: "15s", weight: 12, generation: "生成中", preset: true, bot: false, status: "Gray", key: "clip3" },
+        { id: "VID-304", outfitId: "OUT-104", danceId: "DAN-204", duration: "12s", weight: 9, generation: "生成失败", preset: false, bot: true, status: "Offline", key: "clip6" },
+        { id: "VID-305", outfitId: "OUT-105", danceId: "DAN-202", duration: "15s", weight: 21, generation: "生成成功", preset: true, bot: true, status: "Online", key: "clip4" },
+        { id: "VID-306", outfitId: "OUT-101", danceId: "DAN-204", duration: "12s", weight: 8, generation: "生成成功", preset: false, bot: true, status: "Online", key: "clip5" }
+      ],
+      botUsers: [
+        { id: "BOT-001", nickname: "StarlitMomo", key: "avatar1" },
+        { id: "BOT-002", nickname: "DanceFox", key: "avatar2" },
+        { id: "BOT-003", nickname: "NeonPika", key: "avatar3" }
+      ],
+      botCommands: [
+        { id: "CMD-401", botId: "BOT-001", outfitId: "OUT-101", danceId: "DAN-201", videoId: "VID-301" },
+        { id: "CMD-402", botId: "BOT-002", outfitId: "OUT-102", danceId: "DAN-202", videoId: "VID-302" },
+        { id: "CMD-403", botId: "BOT-003", outfitId: "OUT-105", danceId: "DAN-202", videoId: "VID-305" },
+        { id: "CMD-404", botId: "BOT-001", outfitId: "OUT-104", danceId: "DAN-204", videoId: "VID-304" }
+      ],
+      tasks: [
+        { id: "GEN-501", userId: "user_8821", imageKey: "outfit4", genStatus: "待审核", videoKey: "clip3", duration: "--", audit: "待审核" },
+        { id: "GEN-502", userId: "user_9002", imageKey: "outfit6", genStatus: "生成中", videoKey: "clip5", duration: "11.8s", audit: "审核中" },
+        { id: "GEN-503", userId: "user_1108", imageKey: "outfit5", genStatus: "生成成功", videoKey: "clip4", duration: "16.4s", audit: "通过" },
+        { id: "GEN-504", userId: "user_3201", imageKey: "outfit2", genStatus: "生成失败", videoKey: "clip6", duration: "19.3s", audit: "拒绝" },
+        { id: "GEN-505", userId: "user_7420", imageKey: "outfit1", genStatus: "生成成功", videoKey: "clip1", duration: "15.1s", audit: "不推荐" },
+        { id: "GEN-506", userId: "user_5152", imageKey: "outfit3", genStatus: "待审核", videoKey: "clip2", duration: "--", audit: "未提交审核" }
+      ],
+      comments: [
+        { id: "COM-601", user: "viewer_11", time: "20:31:22", text: "这套羽毛裙太绝了，快给她安排个转圈动作", risk: "正常" },
+        { id: "COM-602", user: "viewer_28", time: "20:31:48", text: "下一个来点辣妹风，能不能上机车套装", risk: "正常" },
+        { id: "COM-603", user: "viewer_92", time: "20:32:10", text: "这张 DIY 图边缘有点怪，先审核一下吧", risk: "提示" },
+        { id: "COM-604", user: "viewer_44", time: "20:32:35", text: "这个评论疑似引战，建议删除", risk: "高风险" }
+      ],
+      audits: [
+        { id: "AUD-701", target: "GEN-501 · user_8821", status: "待审核", owner: "ops_luna", time: "20:28" },
+        { id: "AUD-702", target: "GEN-502 · user_9002", status: "审核中", owner: "ops_vivi", time: "20:21" },
+        { id: "AUD-703", target: "GEN-504 · user_3201", status: "拒绝", owner: "ops_luna", time: "19:56" },
+        { id: "AUD-704", target: "GEN-505 · user_7420", status: "不推荐", owner: "ops_zoe", time: "19:44" }
+      ]
+    };
+
+    const detailTabs = [
+      { id: "basic", label: "基础配置" },
+      { id: "content", label: "内容池管理" },
+      { id: "bot", label: "Bot管理" },
+      { id: "queue", label: "队列策略" },
+      { id: "tasks", label: "用户上传与生成" },
+      { id: "review", label: "评论与审核" }
+    ];
+
+    const state = {
+      selectedRoomId: appData.rooms[0].id,
+      activeTab: "basic",
+      activeContentSubtab: "outfits",
+      currentPage: "list",
+      drawerAction: "",
+      modalAction: "",
+      basicDraft: null,
+      creatingRoom: false
+    };
+
+    const roomTableBody = document.getElementById("roomTableBody");
+    const listPage = document.getElementById("listPage");
+    const detailPage = document.getElementById("detailPage");
+    const detailTabsEl = document.getElementById("detailTabs");
+    const detailContent = document.getElementById("detailContent");
+    const drawer = document.getElementById("drawer");
+    const modal = document.getElementById("modal");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerSubtitle = document.getElementById("drawerSubtitle");
+    const drawerBody = document.getElementById("drawerBody");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const modalBody = document.getElementById("modalBody");
+
+    function bg(key) {
+      return gradients[key] || gradients.roomA;
+    }
+
+    function getPipelineMetadataPreset(pipeline) {
+      const map = {
+        "realtime-dance-v2": `baseModel: qwen-vision-realtime
+videoModel: motion-dance-gen-15s
+promptPreset: dazzling-dance-stage-v4
+safetyReview: image_cloth_only
+fallbackClipPool: enabled`,
+        "ugc-diy-tryon-v1": `baseModel: dress-lab-pro
+videoModel: dance-lite-15s
+promptPreset: lab-playful-v2
+safetyReview: manual_plus_auto
+fallbackClipPool: disabled`,
+        "chat-stage-v3": `baseModel: chat-charmer
+videoModel: stage-loop-8s
+promptPreset: host-night-show-v3
+safetyReview: comment_text_filter
+fallbackClipPool: enabled`
+      };
+      return map[pipeline] || "";
+    }
+
+    function emptyRoomTemplate() {
+      return {
+        id: "",
+        title: "",
+        description: "",
+        category: "传图类",
+        publicity: "公开",
+        liveStatus: "停止直播",
+        sortOrder: 0,
+        creatorId: "",
+        pipeline: "realtime-dance-v2",
+        updatedAt: "",
+        status: "下线",
+        reviewStatus: "待审核",
+        aspectRatio: "9:16",
+        whitelist: "",
+        groupWhitelist: "idol_ops, growth_cn",
+        thumbnailKey: "roomA",
+        characterKey: "outfit1",
+        systemPrompt: "",
+        pipelineMetadata: getPipelineMetadataPreset("realtime-dance-v2"),
+        summary: {
+          queueCount: 0,
+          queueDuration: "0s",
+          botCoverage: "0%",
+          avgGen: "--"
+        }
+      };
+    }
+
+    function mediaStyle(key, src) {
+      if (src) {
+        return `background-image:url(${src}); background-size:cover; background-position:center;`;
+      }
+      return `background:${bg(key)};`;
+    }
+
+    function getRoom() {
+      if (state.creatingRoom) {
+        return emptyRoomTemplate();
+      }
+      return appData.rooms.find((room) => room.id === state.selectedRoomId) || appData.rooms[0];
+    }
+
+    function statusClass(label) {
+      const text = String(label);
+      if (["开始直播", "上线", "生成成功", "Online", "通过"].includes(text)) return "success";
+      if (["生成中", "灰度", "审核中", "提示"].includes(text)) return "generating";
+      if (["待审核", "未提交审核"].includes(text)) return "pending";
+      if (["生成失败", "拒绝", "下线", "高风险"].includes(text)) return "failed";
+      if (["不推荐"].includes(text)) return "rejected";
+      return "info";
+    }
+
+    function boolBadge(value) {
+      return value ? '<span class="tag success">Yes</span>' : '<span class="tag dark">No</span>';
+    }
+
+    function roomStatusSelectClass(status) {
+      if (status === "上线") return "status-online";
+      if (status === "灰度") return "status-gray";
+      if (status === "下线") return "status-offline";
+      return "";
+    }
+
+    function reviewStatusSelectClass(status) {
+      if (status === "待审核") return "review-pending";
+      if (status === "未提交审核") return "review-submitted";
+      if (status === "审核中") return "review-processing";
+      if (status === "不推荐") return "review-reject-soft";
+      if (status === "拒绝") return "review-rejected";
+      if (status === "通过") return "review-approved";
+      return "";
+    }
+
+    function roomCell(room) {
+      return `
+        <div class="room-cell">
+          <div class="room-cover video" style="background:${bg(room.thumbnailKey)}"></div>
+          <div>
+            <p class="room-title">${room.title}</p>
+            <p class="muted">${room.id} · ${room.pipeline}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function roomActionStack(room) {
+      const liveActionLabel = room.liveStatus === "开始直播" ? "⏹ 停止直播" : "▶ 开始直播";
+      const liveActionClass = room.liveStatus === "开始直播" ? "stop" : "start";
+      return `
+        <div class="actions-stack no-labels">
+          <div class="actions-group">
+            <button class="action-link management-link" data-open-room-tab="${room.id}|basic">基础配置</button>
+            <button class="action-link management-link" data-open-room-tab="${room.id}|content">内容池管理</button>
+            <button class="action-link management-link" data-open-room-tab="${room.id}|bot">Bot管理</button>
+            <button class="action-link management-link" data-open-room-tab="${room.id}|queue">队列策略</button>
+            <button class="action-link management-link" data-open-room-tab="${room.id}|tasks">用户上传与生成</button>
+          </div>
+          <div class="actions-group">
+            <select class="inline-select ${roomStatusSelectClass(room.status)}" data-select-type="room-status" data-room-id="${room.id}" aria-label="上线状态">
+              <option value="上线" ${room.status === "上线" ? "selected" : ""}>上线</option>
+              <option value="灰度" ${room.status === "灰度" ? "selected" : ""}>灰度</option>
+              <option value="下线" ${room.status === "下线" ? "selected" : ""}>下线</option>
+            </select>
+            <button class="action-link live-toggle ${liveActionClass}" data-toggle-live="${room.id}">${liveActionLabel}</button>
+            <select class="inline-select ${reviewStatusSelectClass(room.reviewStatus)}" data-select-type="review-status" data-room-id="${room.id}" aria-label="审核状态">
+              <option value="待审核" ${room.reviewStatus === "待审核" ? "selected" : ""}>待审核</option>
+              <option value="未提交审核" ${room.reviewStatus === "未提交审核" ? "selected" : ""}>未提交审核</option>
+              <option value="审核中" ${room.reviewStatus === "审核中" ? "selected" : ""}>审核中</option>
+              <option value="不推荐" ${room.reviewStatus === "不推荐" ? "selected" : ""}>不推荐</option>
+              <option value="拒绝" ${room.reviewStatus === "拒绝" ? "selected" : ""}>拒绝</option>
+              <option value="通过" ${room.reviewStatus === "通过" ? "selected" : ""}>通过</option>
+            </select>
+            <button class="action-link warn" data-modal-action="delete">删除</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoomTable() {
+      roomTableBody.innerHTML = [...appData.rooms]
+      .sort((a, b) => (Number(b.sortOrder) || 0) - (Number(a.sortOrder) || 0))
+      .map((room) => `
+        <tr data-room-id="${room.id}">
+          <td>${roomCell(room)}</td>
+          <td>${room.category}</td>
+          <td><span class="status-pill ${statusClass(room.publicity === "公开" ? "通过" : "审核中")}">${room.publicity}</span></td>
+          <td><span class="status-pill ${statusClass(room.status)}">${room.status}</span></td>
+          <td><span class="status-pill ${statusClass(room.liveStatus)}">${room.liveStatus}</span></td>
+          <td><span class="status-pill ${statusClass(room.reviewStatus)}">${room.reviewStatus}</span></td>
+          <td>${room.sortOrder}</td>
+          <td>${room.creatorId}</td>
+          <td>${room.updatedAt}</td>
+          <td>${roomActionStack(room)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderDetailTabs() {
+      if (state.creatingRoom) {
+        detailTabsEl.innerHTML = `
+          <button class="tab" data-back-list>←返回</button>
+          <button class="tab active">基础配置</button>
+        `;
+        return;
+      }
+      detailTabsEl.innerHTML = `
+        <button class="tab" data-back-list>←返回</button>
+      ` + detailTabs.map((tab) => `
+        <button class="tab ${state.activeTab === tab.id ? "active" : ""}" data-tab="${tab.id}">${tab.label}</button>
+      `).join("");
+    }
+
+    function imageBlock(label, key, sublabel) {
+      return `
+        <div class="image-block">
+          <div class="image-canvas" style="background:${bg(key)}"></div>
+          <div>
+            <strong>${label}</strong>
+            <p class="muted" style="margin:8px 0 0;">${sublabel}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function createBasicDraft(room) {
+      return {
+        roomId: room.id,
+        title: room.title,
+        description: room.description,
+        aspectRatio: room.aspectRatio,
+        thumbnailKey: room.thumbnailKey,
+        thumbnailSrc: room.thumbnailSrc || "",
+        characterKey: room.characterKey,
+        characterSrc: room.characterSrc || "",
+        systemPrompt: room.systemPrompt,
+        sortOrder: String(room.sortOrder),
+        category: room.category,
+        pipeline: room.pipeline,
+        creatorId: room.creatorId,
+        publicity: room.publicity,
+        status: room.status,
+        whitelist: room.whitelist,
+        groupWhitelist: room.groupWhitelist,
+        pipelineMetadata: room.pipelineMetadata,
+        liveStatus: room.liveStatus
+      };
+    }
+
+    function getBasicDraft(room) {
+      if (!state.basicDraft || state.basicDraft.roomId !== room.id) {
+        state.basicDraft = createBasicDraft(room);
+      }
+      return state.basicDraft;
+    }
+
+    function renderBasicTab(room) {
+      const draft = getBasicDraft(room);
+      const liveActionLabel = draft.liveStatus === "开始直播" ? "⏹ 停止直播" : "▶ 开始直播";
+      const liveActionClass = draft.liveStatus === "开始直播" ? "stop" : "start";
+      return `
+        <div class="panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">直播间基础配置</div>
+            </div>
+          </div>
+          <div class="form-section" data-basic-form="${room.id}">
+            <div class="field">
+              <label>Title</label>
+              <input class="control-input" data-basic-field="title" value="${draft.title}" placeholder="请输入直播间标题">
+            </div>
+            <div class="field">
+              <label>Aspect Ratio</label>
+              <select class="control-select" data-basic-field="aspectRatio">
+                <option value="9:16" ${draft.aspectRatio === "9:16" ? "selected" : ""}>9:16</option>
+                <option value="3:4" ${draft.aspectRatio === "3:4" ? "selected" : ""}>3:4</option>
+                <option value="16:9" ${draft.aspectRatio === "16:9" ? "selected" : ""}>16:9</option>
+                <option value="1:1" ${draft.aspectRatio === "1:1" ? "selected" : ""}>1:1</option>
+              </select>
+            </div>
+            <div class="stack-field">
+              <label>Description</label>
+              <textarea class="control-textarea" data-basic-field="description" placeholder="请输入直播间描述，说明玩法、定位和适用场景">${draft.description}</textarea>
+            </div>
+            <div class="stack-field">
+              <label>Thumbnail</label>
+              <div class="image-block">
+                <div class="image-canvas" style="${mediaStyle(draft.thumbnailKey, draft.thumbnailSrc)}"></div>
+                <div class="image-panel">
+                  <div class="image-meta">
+                    <strong>直播间封面图</strong>
+                    <p class="muted" style="margin:0;">用于直播内容加载前的封面展示和外层直播间卡片。</p>
+                  </div>
+                  <label class="upload-btn">
+                    上传图片
+                    <input type="file" accept="image/*" data-upload-target="thumbnail">
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="stack-field">
+              <label>Character Image</label>
+              <div class="image-block">
+                <div class="image-canvas" style="${mediaStyle(draft.characterKey, draft.characterSrc)}"></div>
+                <div class="image-panel">
+                  <div class="image-meta">
+                    <strong>角色设定图</strong>
+                    <p class="muted" style="margin:0;">运营在这里确认当前主播的角色主视觉与换装风格基准。</p>
+                  </div>
+                  <label class="upload-btn">
+                    上传图片
+                    <input type="file" accept="image/*" data-upload-target="character">
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="stack-field">
+              <label>Character System Prompt</label>
+              <textarea class="control-textarea" data-basic-field="systemPrompt" placeholder="请输入角色设定、语气风格和互动规则">${draft.systemPrompt}</textarea>
+            </div>
+            <div class="field">
+              <label>Sort Order</label>
+              <input class="control-input" type="number" min="0" step="1" data-basic-field="sortOrder" value="${draft.sortOrder}">
+              <div class="hint-text" style="margin-top:8px;">Higher number = Higher priority, Items with higher numbers will appear first in the list.</div>
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select class="control-select" data-basic-field="category">
+                <option value="传图类" ${draft.category === "传图类" ? "selected" : ""}>传图类</option>
+                <option value="对话类" ${draft.category === "对话类" ? "selected" : ""}>对话类</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Pipeline</label>
+              <select class="control-select" data-basic-field="pipeline">
+                <option value="realtime-dance-v2" ${draft.pipeline === "realtime-dance-v2" ? "selected" : ""}>realtime-dance-v2</option>
+                <option value="ugc-diy-tryon-v1" ${draft.pipeline === "ugc-diy-tryon-v1" ? "selected" : ""}>ugc-diy-tryon-v1</option>
+                <option value="chat-stage-v3" ${draft.pipeline === "chat-stage-v3" ? "selected" : ""}>chat-stage-v3</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Creator ID</label>
+              <input class="control-input" data-basic-field="creatorId" value="${draft.creatorId}" placeholder="请输入创建者 ID">
+            </div>
+            <div class="field">
+              <label>Publicity</label>
+              <select class="control-select" data-basic-field="publicity">
+                <option value="公开" ${draft.publicity === "公开" ? "selected" : ""}>公开</option>
+                <option value="私密" ${draft.publicity === "私密" ? "selected" : ""}>私密（仅创建者可见）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select class="control-select ${roomStatusSelectClass(draft.status)}" data-basic-field="status">
+                <option value="上线" ${draft.status === "上线" ? "selected" : ""}>上线</option>
+                <option value="灰度" ${draft.status === "灰度" ? "selected" : ""}>灰度</option>
+                <option value="下线" ${draft.status === "下线" ? "selected" : ""}>下线</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Whitelist</label>
+              <input class="control-input" data-basic-field="whitelist" value="${draft.whitelist}" placeholder="请输入白名单用户 ID，多个用逗号分隔">
+            </div>
+            <div class="field">
+              <label>Group Whitelist</label>
+              <select class="control-select" data-basic-field="groupWhitelist">
+                <option value="idol_ops, growth_cn" ${draft.groupWhitelist === "idol_ops, growth_cn" ? "selected" : ""}>idol_ops, growth_cn</option>
+                <option value="safety_ops, creator_lab" ${draft.groupWhitelist === "safety_ops, creator_lab" ? "selected" : ""}>safety_ops, creator_lab</option>
+                <option value="chat_ops" ${draft.groupWhitelist === "chat_ops" ? "selected" : ""}>chat_ops</option>
+                <option value="all_groups" ${draft.groupWhitelist === "all_groups" ? "selected" : ""}>all_groups</option>
+              </select>
+            </div>
+            <div class="stack-field">
+              <label>Pipeline Metadata</label>
+              <textarea class="control-textarea" data-basic-field="pipelineMetadata" placeholder="选择 Pipeline 后会自动带出默认配置，也可继续编辑">${draft.pipelineMetadata}</textarea>
+            </div>
+            <div class="stack-field">
+              <label>直播控制</label>
+              <div class="actions-row">
+                <button type="button" class="action-link live-toggle ${liveActionClass}" data-basic-live-toggle>${liveActionLabel}</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button class="button ghost" type="button" data-basic-cancel>取消</button>
+            <button class="button primary" type="button" data-basic-save>保存</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContentTab() {
+      const subTabs = [
+        { id: "outfits", label: "服装图片" },
+        { id: "dances", label: "舞蹈视频" },
+        { id: "videos", label: "预生成视频" }
+      ];
+      const summaryHtml = `
+        <div class="summary-grid">
+          <div class="summary-tile">
+            <div class="status-kicker">Outfits</div>
+            <div class="number">${appData.outfits.length}</div>
+          </div>
+          <div class="summary-tile">
+            <div class="status-kicker">Dances</div>
+            <div class="number">${appData.dances.length}</div>
+          </div>
+          <div class="summary-tile">
+            <div class="status-kicker">Pregenerated Videos</div>
+            <div class="number">${appData.pregeneratedVideos.length}</div>
+          </div>
+        </div>
+      `;
+
+      let tableHtml = "";
+      if (state.activeContentSubtab === "outfits") {
+        tableHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>服装</th>
+                  <th>Outfit ID</th>
+                  <th>Preset Pool</th>
+                  <th>Bot</th>
+                  <th>Status</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${appData.outfits.map((item) => `
+                  <tr>
+                    <td>
+                      <div class="room-cell">
+                        <div class="thumb" style="background:${bg(item.key)}"></div>
+                        <div>
+                          <p class="room-title">${item.name}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>${item.id}</td>
+                    <td>${boolBadge(item.preset)}</td>
+                    <td>${boolBadge(item.bot)}</td>
+                    <td><span class="status-pill ${statusClass(item.status)}">${item.status}</span></td>
+                    <td>
+                      <div class="actions-row">
+                        <button class="action-link" data-drawer-action="upload-outfit">编辑</button>
+                        <button class="action-link warn" data-modal-action="delete">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (state.activeContentSubtab === "dances") {
+        tableHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>舞蹈预览</th>
+                  <th>Dance ID</th>
+                  <th>Duration</th>
+                  <th>Preset Pool</th>
+                  <th>Bot</th>
+                  <th>Status</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${appData.dances.map((item) => `
+                  <tr>
+                    <td>
+                      <div class="room-cell">
+                        <div class="preview video" style="background:${bg(item.key)}"></div>
+                        <div>
+                          <p class="room-title">${item.name}</p>
+                          <p class="muted">用于运营区分舞蹈节奏、时长和适用换装场景。</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>${item.id}</td>
+                    <td>${item.duration}</td>
+                    <td>${boolBadge(item.preset)}</td>
+                    <td>${boolBadge(item.bot)}</td>
+                    <td><span class="status-pill ${statusClass(item.status)}">${item.status}</span></td>
+                    <td>
+                      <div class="actions-row">
+                        <button class="action-link" data-drawer-action="upload-dance">编辑</button>
+                        <button class="action-link warn" data-modal-action="delete">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (state.activeContentSubtab === "videos") {
+        tableHtml = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Video Preview</th>
+                  <th>Video ID</th>
+                  <th>关联 Outfit / Dance</th>
+                  <th>Duration</th>
+                  <th>Play Weight</th>
+                  <th>Generation</th>
+                  <th>Preset</th>
+                  <th>Bot</th>
+                  <th>Status</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${appData.pregeneratedVideos.map((item) => `
+                  <tr>
+                    <td>
+                      <div class="room-cell">
+                        <div class="preview video" style="background:${bg(item.key)}"></div>
+                        <div>
+                          <p class="room-title">${item.id}</p>
+                          <p class="muted">预生成组合，用于冷启动、等待填充和 Bot 调度。</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>${item.id}</td>
+                    <td>
+                      <strong>${item.outfitId}</strong><br>
+                      <span class="muted">${item.danceId}</span>
+                    </td>
+                    <td>${item.duration}</td>
+                    <td>${item.weight}</td>
+                    <td><span class="status-pill ${statusClass(item.generation)}">${item.generation}</span></td>
+                    <td>${boolBadge(item.preset)}</td>
+                    <td>${boolBadge(item.bot)}</td>
+                    <td><span class="status-pill ${statusClass(item.status)}">${item.status}</span></td>
+                    <td>
+                      <div class="actions-row">
+                        <button class="action-link" data-drawer-action="upload-video">编辑</button>
+                        <button class="action-link" data-regenerate-video="${item.id}">重新生成</button>
+                        <button class="action-link warn" data-modal-action="delete">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="panel">
+          <div class="section-header">
+            <div>
+              <div class="section-title">内容池管理</div>
+              <p class="section-subtitle">将服装、舞蹈和预生成视频拆为子页签，突出缩略图、映射关系和可播状态。</p>
+            </div>
+            <div class="actions-row">
+              <button class="button light small" data-drawer-action="upload-outfit">上传服装</button>
+              <button class="button light small" data-drawer-action="upload-dance">上传舞蹈</button>
+              <button class="button primary small" data-drawer-action="upload-video">新增预生成视频</button>
+            </div>
+          </div>
+          ${summaryHtml}
+          <div class="subtabbar">
+            ${subTabs.map((tab) => `<button class="subtab ${state.activeContentSubtab === tab.id ? "active" : ""}" data-subtab="${tab.id}">${tab.label}</button>`).join("")}
+          </div>
+          <div class="filters">
+            <div class="filter-pill">Search · 名称 / ID</div>
+            <div class="filter-pill">Status · Online / Gray / Offline</div>
+            <div class="filter-pill">可播性 · Preset / Bot</div>
+          </div>
+          ${tableHtml}
+        </div>
+      `;
+    }
+
+    function renderBotTab() {
+      const room = getRoom();
+      const botEnabled = room.botEnabled !== false;
+      const commands = appData.botCommands.map((command) => {
+        const bot = appData.botUsers.find((item) => item.id === command.botId);
+        const outfit = appData.outfits.find((item) => item.id === command.outfitId);
+        const dance = appData.dances.find((item) => item.id === command.danceId);
+        const video = appData.pregeneratedVideos.find((item) => item.id === command.videoId);
+        return `
+          <tr>
+            <td>${command.id}</td>
+            <td>
+              <div class="room-cell">
+                <div class="avatar" style="background:${bg(bot.key)}"></div>
+                <div>
+                  <p class="room-title">${bot.nickname}</p>
+                  <p class="muted">${bot.id}</p>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="room-cell">
+                <div class="thumb" style="background:${bg(outfit.key)}"></div>
+                <div>
+                  <p class="room-title">${outfit.id}</p>
+                  <p class="muted">${outfit.name}</p>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="room-cell">
+                <div class="preview video" style="background:${bg(dance.key)}"></div>
+                <div>
+                  <p class="room-title">${dance.id}</p>
+                  <p class="muted">${dance.name}</p>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="room-cell">
+                <div class="preview video" style="background:${bg(video.key)}"></div>
+                <div>
+                  <p class="room-title">${video.id}</p>
+                  <p class="muted">${video.duration} · weight ${video.weight}</p>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="actions-row">
+                <button class="action-link" data-drawer-action="bot-command">编辑</button>
+                <button class="action-link warn" data-modal-action="delete">删除</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="bot-layout">
+          <div class="panel bot-toggle-card">
+            <span class="section-label">Bot Fill Control</span>
+            <h3 style="margin-top:10px;">Bot 自动指令${botEnabled ? "已开启" : "已关闭"}</h3>
+            <p class="section-subtitle" style="color:var(--muted);margin-top:8px;">当真实用户不足时，系统会根据触发区间和内容池可播性自动插入 Bot 视频，维持直播间热闹感。</p>
+            <div class="toggle-row">
+              <button class="toggle-chip ${botEnabled ? "" : "off"}" type="button" data-toggle-bot="${room.id}"><span class="toggle-dot"></span>Bot Switch · ${botEnabled ? "Enabled" : "Disabled"}</button>
+              <div class="tag-row">
+                <span class="tag ${botEnabled ? "success" : "dark"}">${botEnabled ? "可自动补位" : "补位已关闭"}</span>
+                <span class="tag coral">触发区间跟队列策略联动</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="section-header">
+              <div>
+                <div class="section-title">Bot 用户</div>
+                <p class="section-subtitle">角色化昵称 + 头像用于模拟真实直播间围观氛围。</p>
+              </div>
+              <button class="button light small" data-drawer-action="bot-user">新增 Bot 用户</button>
+            </div>
+            <ul class="status-list">
+              ${appData.botUsers.map((bot) => `
+                <li class="status-item">
+                  <div class="line-row">
+                    <div class="room-cell">
+                      <div class="avatar" style="background:${bg(bot.key)}"></div>
+                      <div>
+                        <strong style="margin:0 0 4px;">${bot.nickname}</strong>
+                        <p class="muted">${bot.id}</p>
+                      </div>
+                    </div>
+                    <button class="action-link" data-drawer-action="bot-user">编辑</button>
+                  </div>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+          <div class="panel table-card bot-command-panel">
+            <div class="section-header">
+              <div>
+                <div class="section-title">Bot 指令列表</div>
+                <p class="section-subtitle">通过缩略图和视频预览，直观展示每条 Bot 指令最终会播什么。</p>
+              </div>
+              <button class="button primary small" data-drawer-action="bot-command">新增 Bot 指令</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bot 指令 ID</th>
+                    <th>关联 Bot 用户</th>
+                    <th>关联服装</th>
+                    <th>关联舞蹈</th>
+                    <th>关联视频</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>${commands}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQueueTab(room) {
+      return `
+        <div class="queue-layout">
+          <div class="panel">
+            <div class="section-header">
+              <div>
+                <div class="section-title">Bot 补位策略</div>
+                <p class="section-subtitle">配置触发区间，当当前队列剩余可播总时长不足时，用于决定 Bot 补位时机。</p>
+              </div>
+            </div>
+            <div class="detail-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);">
+              <div class="field">
+                <label>触发区间起始值（秒）</label>
+                <input class="control-input" type="number" min="0" step="1" data-queue-room-id="${room.id}" data-queue-field="start" value="${room.queueConfig.start}">
+              </div>
+              <div class="field">
+                <label>触发区间结束值（秒）</label>
+                <input class="control-input" type="number" min="0" step="1" data-queue-room-id="${room.id}" data-queue-field="end" value="${room.queueConfig.end}">
+              </div>
+            </div>
+            <div class="hint-text" style="margin-top:12px;">当前规则：${room.queueConfig.start}s &lt; x &lt; ${room.queueConfig.end}s。数值可直接编辑，保存后即为该直播间生效策略。</div>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-tile">
+              <div class="status-kicker">当前平均等待时长</div>
+              <div class="number">22s</div>
+            </div>
+            <div class="summary-tile">
+              <div class="status-kicker">当前队列总时长</div>
+              <div class="number">${room.summary.queueDuration}</div>
+            </div>
+            <div class="summary-tile">
+              <div class="status-kicker">近 1 小时 Bot 补位频率</div>
+              <div class="number">17%</div>
+            </div>
+          </div>
+          <div class="split-stack">
+            <div class="panel">
+              <div class="section-title">策略说明</div>
+              <ul class="bullet-list">
+                <li class="bullet-item">
+                  <strong>目标不是完全替代真实用户</strong>
+                  <p>Bot 只在等待时长不足的区间内补位，用于维持观看连贯性和热闹感。</p>
+                </li>
+                <li class="bullet-item">
+                  <strong>与内容池联动</strong>
+                  <p>最终参与补位的视频必须同时满足生成成功、可被 Bot 引用和在线状态。</p>
+                </li>
+                <li class="bullet-item">
+                  <strong>对 DIY 任务隐藏生成进度</strong>
+                  <p>用户端只看到自己进入队列，不展示实时生成细节，后台则通过任务页追踪完整状态。</p>
+                </li>
+              </ul>
+            </div>
+            <div class="panel">
+              <div class="section-title">当前观测指标</div>
+              <ul class="status-list">
+                <li class="status-item">
+                  <strong>Queue Count</strong>
+                  <p>${room.summary.queueCount} 个待播项目，当前队列仍有真实用户视频在前方等待播放。</p>
+                </li>
+                <li class="status-item">
+                  <strong>Bot Coverage</strong>
+                  <p>${room.summary.botCoverage} 的内容由 Bot 预生成池提供，用于冷启动和空档填充。</p>
+                </li>
+                <li class="status-item">
+                  <strong>Average Generation</strong>
+                  <p>${room.summary.avgGen}，用于判断 DIY 任务生成侧是否拖慢队列节奏。</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTasksTab() {
+      return `
+        <div class="panel table-card tasks-table-card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">用户上传与生成任务</div>
+              <p class="section-subtitle">这是运营高频流水页，重点展示图片、生成状态、视频结果、耗时与审核状态。</p>
+            </div>
+          </div>
+          <div class="panel-toolbar-row">
+            <div class="filter-pill">Status · 待审核 / 生成中 / 成功 / 失败</div>
+            <div class="filter-pill">Audit · 通过 / 拒绝 / 不推荐</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>任务 ID</th>
+                  <th>用户 ID</th>
+                  <th>图片</th>
+                  <th>生成状态</th>
+                  <th>生成视频</th>
+                  <th>生成耗时</th>
+                  <th>审核状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${appData.tasks.map((task) => `
+                  <tr>
+                    <td>${task.id}</td>
+                    <td>${task.userId}</td>
+                    <td><div class="thumb" style="background:${bg(task.imageKey)}"></div></td>
+                    <td><span class="status-pill ${statusClass(task.genStatus)}">${task.genStatus}</span></td>
+                    <td><div class="preview video" style="background:${bg(task.videoKey)}"></div></td>
+                    <td>${task.duration}</td>
+                    <td><span class="status-pill ${statusClass(task.audit)}">${task.audit}</span></td>
+                    <td>
+                      <div class="actions-row">
+                        <select class="inline-select ${reviewStatusSelectClass(task.audit)}" data-select-type="task-audit" data-task-id="${task.id}" aria-label="审核状态">
+                          <option value="待审核" ${task.audit === "待审核" ? "selected" : ""}>待审核</option>
+                          <option value="未提交审核" ${task.audit === "未提交审核" ? "selected" : ""}>未提交审核</option>
+                          <option value="审核中" ${task.audit === "审核中" ? "selected" : ""}>审核中</option>
+                          <option value="不推荐" ${task.audit === "不推荐" ? "selected" : ""}>不推荐</option>
+                          <option value="拒绝" ${task.audit === "拒绝" ? "selected" : ""}>拒绝</option>
+                          <option value="通过" ${task.audit === "通过" ? "selected" : ""}>通过</option>
+                        </select>
+                        <button class="action-link warn" data-modal-action="delete">删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReviewTab() {
+      const commentRows = appData.comments.map((comment, index) => {
+        const commentId = Number(String(comment.id || "").replace(/\D/g, "")) || 900 + index;
+        const userId = 3940000000000000 + index * 8123456;
+        const status = comment.risk === "高风险" ? "高风险" : comment.risk === "提示" ? "提示" : "正常";
+        const createdAt = `2026-05-12 ${comment.time}`;
+        return `
+          <tr>
+            <td>${commentId}</td>
+            <td>
+              <div class="room-cell">
+                <div class="avatar" style="background:${bg(`comment-${index}`)}"></div>
+                <div>
+                  <p class="room-title">${comment.user}</p>
+                  <p class="muted">ID: ${userId}</p>
+                </div>
+              </div>
+            </td>
+            <td>${comment.text}</td>
+            <td><span class="status-pill ${statusClass(status)}">${status}</span></td>
+            <td>${createdAt}</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+              <div class="actions-row">
+                <button class="action-link warn" data-modal-action="delete-comment">删除</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="review-layout">
+          <div class="panel table-card review-table-card">
+            <div class="section-header">
+              <div class="review-toolbar-copy">
+                <div class="section-title">评论查看与删除</div>
+                <p class="section-subtitle">集中查看用户评论、状态和创建时间，支持按风险状态快速筛选并直接删除。</p>
+              </div>
+            </div>
+            <div class="panel-toolbar-row">
+              <div class="review-filter-compact">
+                <label>Status</label>
+                <select class="control-select">
+                  <option selected>全部</option>
+                  <option>正常</option>
+                  <option>提示</option>
+                  <option>高风险</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Content</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Deleted At</th>
+                    <th>Deleted By</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>${commentRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDetailContent() {
+      const room = getRoom();
+      if (state.activeTab === "basic") {
+        detailContent.innerHTML = renderBasicTab(room);
+        return;
+      }
+      if (state.activeTab === "content") {
+        detailContent.innerHTML = renderContentTab();
+        return;
+      }
+      if (state.activeTab === "bot") {
+        detailContent.innerHTML = renderBotTab();
+        return;
+      }
+      if (state.activeTab === "queue") {
+        detailContent.innerHTML = renderQueueTab(room);
+        return;
+      }
+      if (state.activeTab === "tasks") {
+        detailContent.innerHTML = renderTasksTab();
+        return;
+      }
+      detailContent.innerHTML = renderReviewTab();
+    }
+
+    function renderDetailPage() {
+      renderDetailTabs();
+      renderDetailContent();
+    }
+
+    function parseHash() {
+      const raw = window.location.hash.replace(/^#/, "");
+      const params = new URLSearchParams(raw);
+      return {
+        page: params.get("page") || "",
+        room: params.get("room") || "",
+        create: params.get("create") || "",
+        tab: params.get("tab") || "",
+        subtab: params.get("subtab") || "",
+        drawer: params.get("drawer") || "",
+        modal: params.get("modal") || ""
+      };
+    }
+
+    function syncHash() {
+      const params = new URLSearchParams();
+      params.set("page", state.currentPage);
+      if (state.currentPage === "detail") {
+        if (state.creatingRoom) {
+          params.set("create", "new");
+        } else if (state.selectedRoomId) {
+          params.set("room", state.selectedRoomId);
+        }
+        params.set("tab", state.activeTab);
+        if (state.activeTab === "content") {
+          params.set("subtab", state.activeContentSubtab);
+        }
+      }
+      if (state.drawerAction) params.set("drawer", state.drawerAction);
+      if (state.modalAction) params.set("modal", state.modalAction);
+      const nextHash = `#${params.toString()}`;
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      }
+    }
+
+    function applyHashState() {
+      const incoming = parseHash();
+      if (incoming.drawer === "create-room" || incoming.create === "new") {
+        state.creatingRoom = true;
+        state.selectedRoomId = "";
+        state.activeTab = "basic";
+        state.activeContentSubtab = "outfits";
+        state.basicDraft = createBasicDraft(emptyRoomTemplate());
+        state.currentPage = "detail";
+        closeDrawer(false);
+        closeModal(false);
+        renderDetailPage();
+        setPage("detail");
+        return;
+      }
+
+      state.creatingRoom = false;
+      if (incoming.room && appData.rooms.some((room) => room.id === incoming.room)) {
+        state.selectedRoomId = incoming.room;
+      }
+      if (incoming.tab && detailTabs.some((tab) => tab.id === incoming.tab)) {
+        state.activeTab = incoming.tab;
+      }
+      if (incoming.subtab && ["outfits", "dances", "videos"].includes(incoming.subtab)) {
+        state.activeContentSubtab = incoming.subtab;
+      }
+      state.currentPage = incoming.page === "detail" ? "detail" : "list";
+      renderDetailPage();
+      setPage(state.currentPage);
+      closeDrawer(false);
+      closeModal(false);
+      if (incoming.drawer) {
+        openDrawer(incoming.drawer, false);
+      }
+      if (incoming.modal) {
+        openModal(incoming.modal, false);
+      }
+    }
+
+    function setPage(page) {
+      state.currentPage = page;
+      listPage.classList.toggle("active", page === "list");
+      detailPage.classList.toggle("active", page === "detail");
+      syncHash();
+    }
+
+    function openRoom(roomId) {
+      state.creatingRoom = false;
+      state.selectedRoomId = roomId;
+      state.activeTab = "basic";
+      state.activeContentSubtab = "outfits";
+      state.basicDraft = null;
+      renderDetailPage();
+      setPage("detail");
+    }
+
+    function openRoomTab(roomId, tabId) {
+      state.creatingRoom = false;
+      state.selectedRoomId = roomId;
+      state.activeTab = tabId;
+      if (tabId === "basic") {
+        state.basicDraft = null;
+      }
+      if (tabId !== "content") {
+        state.activeContentSubtab = "outfits";
+      }
+      renderDetailPage();
+      setPage("detail");
+    }
+
+    function updateRoomStatus(roomId, nextStatus) {
+      const room = appData.rooms.find((item) => item.id === roomId);
+      if (!room) return;
+      room.status = nextStatus;
+      renderRoomTable();
+      if (state.selectedRoomId === roomId) {
+        renderDetailPage();
+      }
+    }
+
+    function updateRoomReviewStatus(roomId, nextStatus) {
+      const room = appData.rooms.find((item) => item.id === roomId);
+      if (!room) return;
+      room.reviewStatus = nextStatus;
+      renderRoomTable();
+      if (state.selectedRoomId === roomId) {
+        renderDetailPage();
+      }
+    }
+
+    function updateTaskAudit(taskId, nextStatus) {
+      const task = appData.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      task.audit = nextStatus;
+      renderDetailContent();
+    }
+
+    function toggleRoomLiveStatus(roomId) {
+      const room = appData.rooms.find((item) => item.id === roomId);
+      if (!room) return;
+      room.liveStatus = room.liveStatus === "开始直播" ? "停止直播" : "开始直播";
+      renderRoomTable();
+      if (state.selectedRoomId === roomId) {
+        renderDetailPage();
+      }
+    }
+
+    function toggleRoomBot(roomId) {
+      const room = appData.rooms.find((item) => item.id === roomId);
+      if (!room) return;
+      room.botEnabled = !room.botEnabled;
+      renderDetailContent();
+    }
+
+    function regenerateVideo(videoId) {
+      const video = appData.pregeneratedVideos.find((item) => item.id === videoId);
+      if (!video) return;
+      video.generation = "生成中";
+      renderDetailContent();
+    }
+
+    function saveBasicDraft() {
+      const room = getRoom();
+      const draft = getBasicDraft(room);
+      if (state.creatingRoom) {
+        const nextId = `LR-${String(appData.rooms.length + 1).padStart(3, "0")}`;
+        appData.rooms.unshift({
+          ...emptyRoomTemplate(),
+          id: nextId,
+          title: draft.title || "未命名直播间",
+          description: draft.description,
+          aspectRatio: draft.aspectRatio,
+          thumbnailKey: draft.thumbnailKey,
+          thumbnailSrc: draft.thumbnailSrc,
+          characterKey: draft.characterKey,
+          characterSrc: draft.characterSrc,
+          systemPrompt: draft.systemPrompt,
+          sortOrder: Number(draft.sortOrder) || 0,
+          category: draft.category,
+          pipeline: draft.pipeline,
+          creatorId: draft.creatorId || "creator_new",
+          publicity: draft.publicity,
+          status: draft.status,
+          whitelist: draft.whitelist,
+          groupWhitelist: draft.groupWhitelist,
+          pipelineMetadata: draft.pipelineMetadata,
+          liveStatus: draft.liveStatus,
+          updatedAt: "2026-05-12 17:40"
+        });
+        state.creatingRoom = false;
+        state.selectedRoomId = nextId;
+        state.basicDraft = null;
+        renderRoomTable();
+        renderDetailPage();
+        return;
+      }
+      room.title = draft.title;
+      room.description = draft.description;
+      room.aspectRatio = draft.aspectRatio;
+      room.systemPrompt = draft.systemPrompt;
+      room.sortOrder = Number(draft.sortOrder) || 0;
+      room.category = draft.category;
+      room.pipeline = draft.pipeline;
+      room.creatorId = draft.creatorId;
+      room.publicity = draft.publicity;
+      room.status = draft.status;
+      room.whitelist = draft.whitelist;
+      room.groupWhitelist = draft.groupWhitelist;
+      room.pipelineMetadata = draft.pipelineMetadata;
+      room.liveStatus = draft.liveStatus;
+      room.thumbnailSrc = draft.thumbnailSrc;
+      room.characterSrc = draft.characterSrc;
+      state.basicDraft = createBasicDraft(room);
+      renderRoomTable();
+      renderDetailPage();
+    }
+
+    function drawerTemplate(action) {
+      const room = getRoom();
+      const map = {
+        "create-room": {
+          title: "新建直播间",
+          subtitle: "填写直播间基础配置，创建新的虚拟主播直播间。",
+          body: `
+            <div class="field"><label>Title</label><div class="field-value">新直播间标题占位</div></div>
+            <div class="field"><label>Category</label><div class="field-value">传图类 / 对话类</div></div>
+            <div class="field"><label>Aspect Ratio</label><div class="field-value">9:16 / 3:4 / 16:9</div></div>
+            <div class="field"><label>Pipeline</label><div class="field-value">请选择生成链路</div></div>
+            <div class="stack-field"><label>Description</label><div class="field-textarea">填写直播间玩法、内容定位和适用场景，方便运营识别。</div></div>
+            <div class="stack-field"><label>Character System Prompt</label><div class="field-textarea">在这里填写角色设定和互动风格，定义直播间气质。</div></div>
+            <div class="stack-field"><label>Publicity / Whitelist</label><div class="field-textarea">Publicity: 公开 / 私密\nWhitelist: 填写用户白名单\nGroup Whitelist: 填写分组白名单</div></div>
+          `
+        },
+        "edit-room": {
+          title: "编辑直播间基础配置",
+          subtitle: "重点修改标题、描述、角色设定、分类和公开状态。",
+          body: `
+            <div class="field"><label>Title</label><div class="field-value">${room.title}</div></div>
+            <div class="field"><label>Creator ID</label><div class="field-value">${room.creatorId}</div></div>
+            <div class="stack-field"><label>Description</label><div class="field-textarea">${room.description}</div></div>
+            <div class="stack-field"><label>Character System Prompt</label><div class="field-textarea">${room.systemPrompt}</div></div>
+          `
+        },
+        pipeline: {
+          title: "修改 Pipeline Metadata",
+          subtitle: "修改链路中用到的模型、Prompt Preset 和审核开关。",
+          body: `
+            <div class="field"><label>Pipeline</label><div class="field-value">${room.pipeline}</div></div>
+            <div class="stack-field"><label>Pipeline Metadata</label><div class="code-block">${room.pipelineMetadata}</div></div>
+            <div class="stack-field"><label>变更影响</label><div class="field-textarea">建议在灰度环境验证 Prompt 和模型切换，再同步到公开房间。</div></div>
+          `
+        },
+        "upload-outfit": {
+          title: "服装配置",
+          subtitle: "配置服装缩略图、预设池开关、Bot 引用开关和上下线状态。",
+          body: `
+            <div class="field"><label>Outfit ID</label><div class="field-value">OUT-NEW</div></div>
+            <div class="field"><label>Outfit Name</label><div class="field-value">新服装示意名</div></div>
+            <div class="stack-field">
+              <label>Outfit Preview</label>
+              <div class="image-block">
+                <div class="image-canvas" style="background:${bg("outfit1")}"></div>
+                <div class="image-panel">
+                  <div class="image-meta">
+                    <strong>服装图片预览</strong>
+                  </div>
+                  <label class="upload-btn">
+                    上传
+                    <input type="file" accept="image/*">
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>是否进入预设池</label>
+              <select class="control-select">
+                <option selected>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>是否可被 Bot 引用</label>
+              <select class="control-select">
+                <option>是</option>
+                <option selected>否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>上下线状态</label>
+              <select class="control-select status-online" data-drawer-status>
+                <option selected>上线</option>
+                <option>灰度</option>
+                <option>下线</option>
+              </select>
+            </div>
+          `
+        },
+        "upload-dance": {
+          title: "舞蹈配置",
+          subtitle: "编辑舞蹈预览、时长、预设池开关、Bot 引用开关和上下线状态。",
+          body: `
+            <div class="field"><label>Dance ID</label><input class="control-input" value="DAN-201"></div>
+            <div class="field"><label>Dance Name</label><input class="control-input" value="热舞开场 Wave"></div>
+            <div class="stack-field">
+              <label>Dance Preview</label>
+              <div class="image-block">
+                <div class="image-canvas" style="background:${bg("dance1")}"></div>
+                <div class="image-panel">
+                  <div class="image-meta">
+                    <strong>舞蹈视频预览</strong>
+                    <p class="muted" style="margin:0;">用于内容池列表与运营识别。</p>
+                  </div>
+                  <label class="upload-btn">
+                    上传
+                    <input type="file" accept="video/*,image/*">
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Dance Duration</label>
+              <div class="field-value">15s</div>
+              <div class="hint-text" style="margin-top:8px;">从 Dance Preview 自动读取，无需手动输入。</div>
+            </div>
+            <div class="field">
+              <label>是否可用于预设池服装</label>
+              <select class="control-select">
+                <option selected>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>是否可被 Bot 引用</label>
+              <select class="control-select">
+                <option selected>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>上下线状态</label>
+              <select class="control-select status-online" data-drawer-status>
+                <option selected>上线</option>
+                <option>灰度</option>
+                <option>下线</option>
+              </select>
+            </div>
+          `
+        },
+        "upload-video": {
+          title: "预生成视频配置",
+          subtitle: "编辑关联服装、舞蹈、视频预览、生成状态和可播开关。",
+          body: `
+            <div class="field"><label>Video ID</label><input class="control-input" value="VID-301"></div>
+            <div class="field">
+              <label>关联 Outfit ID</label>
+              <select class="control-select">
+                <option selected>OUT-101</option>
+                <option>OUT-102</option>
+                <option>OUT-103</option>
+                <option>OUT-104</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>关联 Dance ID</label>
+              <select class="control-select">
+                <option selected>DAN-201</option>
+                <option>DAN-202</option>
+                <option>DAN-203</option>
+                <option>DAN-204</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Video Duration</label>
+              <input class="control-input" value="15s">
+            </div>
+            <div class="stack-field">
+              <label>Video Preview</label>
+              <div class="image-block">
+                <div class="image-canvas" style="background:${bg("clip1")}"></div>
+                <div class="image-panel">
+                  <div class="image-meta">
+                    <strong>预生成视频预览</strong>
+                    <p class="muted" style="margin:0;">用于列表预览与内容确认。</p>
+                  </div>
+                  <label class="upload-btn">
+                    上传
+                    <input type="file" accept="video/*,image/*">
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="field"><label>Play Weight</label><input class="control-input" type="number" value="24"></div>
+            <div class="field">
+              <label>Generation Status</label>
+              <select class="control-select">
+                <option selected>生成成功</option>
+                <option>生成中</option>
+                <option>生成失败</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>是否可用于预设池服装</label>
+              <select class="control-select">
+                <option selected>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>是否可被 Bot 引用</label>
+              <select class="control-select">
+                <option selected>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>上下线状态</label>
+              <select class="control-select status-online" data-drawer-status>
+                <option selected>上线</option>
+                <option>灰度</option>
+                <option>下线</option>
+              </select>
+            </div>
+          `
+        },
+        "regenerate-video": {
+          title: "重新生成预生成视频",
+          subtitle: "当视频生成失败或效果不稳定时，可重新发起组合生成。",
+          body: `
+            <div class="field"><label>目标视频</label><div class="field-value">VID-304</div></div>
+            <div class="stack-field"><label>重新生成原因</label><div class="field-textarea">当前组合生成失败，建议复查服装边缘识别和舞蹈动作兼容性。</div></div>
+          `
+        },
+        "bot-user": {
+          title: "Bot 用户配置",
+          subtitle: "设置昵称和头像，模拟不同观众风格和点单习惯。",
+          body: `
+            <div class="field"><label>Bot User ID</label><input class="control-input" value="BOT-NEW"></div>
+            <div class="field"><label>Bot Nickname</label><input class="control-input" value="新 Bot 昵称"></div>
+            <div class="stack-field">
+              <label>Bot Avatar</label>
+              <div class="image-block">
+                <div class="image-canvas" style="background:${bg("avatar1")}"></div>
+                <div class="image-panel">
+                  <div class="image-meta">
+                    <strong>Bot 头像预览</strong>
+                  </div>
+                  <label class="upload-btn">
+                    上传图片
+                    <input type="file" accept="image/*">
+                  </label>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        "bot-command": {
+          title: "新增 / 编辑 Bot 指令",
+          subtitle: "让一条指令同时绑定 Bot 用户、服装、舞蹈和最终视频。",
+          body: `
+            <div class="field"><label>Bot Command ID</label><input class="control-input" value="CMD-NEW"></div>
+            <div class="field">
+              <label>关联 Bot 用户</label>
+              <select class="control-select">
+                <option selected>BOT-001 · StarlitMomo</option>
+                <option>BOT-002 · DanceFox</option>
+                <option>BOT-003 · NeonPika</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>关联服装</label>
+              <select class="control-select">
+                <option selected>OUT-101 · 霓虹羽毛裙</option>
+                <option>OUT-102 · 珊瑚机车套装</option>
+                <option>OUT-104 · 午夜紫电礼服</option>
+                <option>OUT-105 · 青柠泳池辣妹装</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>关联舞蹈</label>
+              <select class="control-select">
+                <option selected>DAN-201 · 热舞开场 Wave</option>
+                <option>DAN-202 · 甜辣扭胯 Snap</option>
+                <option>DAN-204 · 夜店转身 Drop</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>关联视频</label>
+              <select class="control-select">
+                <option selected>VID-301 · 15s · weight 24</option>
+                <option>VID-302 · 15s · weight 18</option>
+                <option>VID-304 · 12s · weight 9</option>
+                <option>VID-305 · 15s · weight 21</option>
+              </select>
+            </div>
+          `
+        },
+        comments: {
+          title: "评论查看面板",
+          subtitle: "集中处理评论删除和风险标记，保持直播间氛围可控。",
+          body: `
+            <div class="stack-field"><label>评论示意</label><div class="field-textarea">viewer_44：这个评论疑似引战，建议删除\nRisk: 高风险\nAction: 删除并记录</div></div>
+            <div class="stack-field"><label>处理建议</label><div class="field-textarea">高风险评论优先删除；提示类评论可转给审核同学复查素材。</div></div>
+          `
+        },
+        audit: {
+          title: "审核任务面板",
+          subtitle: "支持在一个面板内完成通过、不推荐、拒绝等状态流转。",
+          body: `
+            <div class="field"><label>审核对象</label><div class="field-value">GEN-501 · user_8821</div></div>
+            <div class="stack-field"><label>当前状态</label><div class="field-textarea">当前：待审核\n可流转：通过 / 不推荐 / 拒绝</div></div>
+            <div class="stack-field"><label>审核说明</label><div class="field-textarea">对边缘异常、衣物识别不清或不符合直播间气质的内容，可标记为不推荐或拒绝。</div></div>
+          `
+        }
+      };
+      return map[action] || {
+        title: "操作面板",
+        subtitle: "这里用于承接后台原型里的编辑动作。",
+        body: `<div class="stack-field"><label>说明</label><div class="field-textarea">当前动作尚未定义，但抽屉结构已预留。</div></div>`
+      };
+    }
+
+    function modalTemplate(action) {
+      const map = {
+        help: {
+          title: "原型使用说明",
+          subtitle: "这是独立 HTML 原型，不依赖任何构建环境。",
+          body: `
+            <p>你可以从直播间列表进入工作台，再通过主 Tab 和内容池子 Tab 查看不同模块。</p>
+            <p>点击 Edit、Upload、Review、Audit 等按钮会打开抽屉；点击 Publish、Offline、Delete 等会打开居中弹窗。</p>
+            <p>示例数据已经覆盖直播间、内容池、Bot、任务和评论审核，适合直接拿来和运营同学走字段与流程讨论。</p>
+          `
+        },
+        publish: {
+          title: "确认发布直播间",
+          subtitle: "Publish",
+          body: `<p>发布后，当前直播间会以正式配置对外生效，包括基础配置、内容池可播性和 Bot 策略。</p>`
+        },
+        gray: {
+          title: "确认 Gray 处理",
+          subtitle: "Gray",
+          body: `<p>灰度状态适合小流量验证模型、Prompt 或内容池新组合，避免直接影响全量公开房间。</p>`
+        },
+        offline: {
+          title: "确认下线直播间",
+          subtitle: "Offline",
+          body: `<p>下线后，直播间不会在前台继续展示，但保留配置和内容池数据，方便后续恢复。</p>`
+        },
+        live: {
+          title: "开始直播",
+          subtitle: "Start Live",
+          body: `<p>开始直播后，工作台会进入实时运营视角，Bot 补位与队列时长策略也会同步生效。</p>`
+        },
+        "stop-live": {
+          title: "停止直播",
+          subtitle: "Stop Live",
+          body: `<p>停止直播后，房间会退出直播态。建议先确认当前队列是否还有待播的真实用户视频。</p>`
+        },
+        delete: {
+          title: "删除确认",
+          subtitle: "Delete",
+          body: `<p>这是高风险操作。在真实后台里建议增加二次确认、依赖检查和回收站策略。</p>`
+        },
+        "delete-comment": {
+          title: "删除评论",
+          subtitle: "Comment Moderation",
+          body: `<p>删除后，评论会从前台弹幕流中移除。适用于引战、违规或破坏氛围的内容。</p>`
+        }
+      };
+      return map[action] || {
+        title: "确认操作",
+        subtitle: "Modal",
+        body: `<p>这里用于模拟发布、上下线、删除等状态切换确认流程。</p>`
+      };
+    }
+
+    function openDrawer(action, updateHash = true) {
+      const content = drawerTemplate(action);
+      state.drawerAction = action;
+      drawerTitle.textContent = content.title;
+      drawerSubtitle.textContent = content.subtitle;
+      drawerBody.innerHTML = content.body;
+      drawer.classList.add("active");
+      drawer.setAttribute("aria-hidden", "false");
+      if (updateHash) syncHash();
+    }
+
+    function closeDrawer(updateHash = true) {
+      state.drawerAction = "";
+      drawer.classList.remove("active");
+      drawer.setAttribute("aria-hidden", "true");
+      if (updateHash) syncHash();
+    }
+
+    function openModal(action, updateHash = true) {
+      const content = modalTemplate(action);
+      state.modalAction = action;
+      modalTitle.textContent = content.title;
+      modalSubtitle.textContent = content.subtitle;
+      modalBody.innerHTML = content.body;
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      if (updateHash) syncHash();
+    }
+
+    function closeModal(updateHash = true) {
+      state.modalAction = "";
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+      if (updateHash) syncHash();
+    }
+
+    function handleClick(event) {
+      const roomAction = event.target.closest("[data-open-room]");
+      if (roomAction) {
+        openRoom(roomAction.getAttribute("data-open-room"));
+        return;
+      }
+
+      const roomTabAction = event.target.closest("[data-open-room-tab]");
+      if (roomTabAction) {
+        const [roomId, tabId] = roomTabAction.getAttribute("data-open-room-tab").split("|");
+        openRoomTab(roomId, tabId);
+        return;
+      }
+
+      const tab = event.target.closest("[data-tab]");
+      if (tab) {
+        state.activeTab = tab.getAttribute("data-tab");
+        renderDetailPage();
+        syncHash();
+        return;
+      }
+
+      const subtab = event.target.closest("[data-subtab]");
+      if (subtab) {
+        state.activeContentSubtab = subtab.getAttribute("data-subtab");
+        renderDetailContent();
+        syncHash();
+        return;
+      }
+
+      if (event.target.closest("[data-create-room-page]")) {
+        state.creatingRoom = true;
+        state.selectedRoomId = "";
+        state.activeTab = "basic";
+        state.activeContentSubtab = "outfits";
+        state.basicDraft = createBasicDraft(emptyRoomTemplate());
+        renderDetailPage();
+        setPage("detail");
+        return;
+      }
+
+      if (event.target.closest("[data-back-list]")) {
+        state.creatingRoom = false;
+        state.basicDraft = null;
+        setPage("list");
+        return;
+      }
+
+      const basicLiveAction = event.target.closest("[data-basic-live-toggle]");
+      if (basicLiveAction) {
+        const room = getRoom();
+        const draft = getBasicDraft(room);
+        draft.liveStatus = draft.liveStatus === "开始直播" ? "停止直播" : "开始直播";
+        renderDetailContent();
+        return;
+      }
+
+      if (event.target.closest("[data-basic-save]")) {
+        saveBasicDraft();
+        return;
+      }
+
+      if (event.target.closest("[data-basic-cancel]")) {
+        if (state.creatingRoom) {
+          state.creatingRoom = false;
+          state.basicDraft = null;
+          setPage("list");
+        } else {
+          state.basicDraft = createBasicDraft(getRoom());
+          renderDetailContent();
+        }
+        return;
+      }
+
+      const drawerAction = event.target.closest("[data-drawer-action]");
+      if (drawerAction) {
+        openDrawer(drawerAction.getAttribute("data-drawer-action"));
+        return;
+      }
+
+      const regenerateVideoAction = event.target.closest("[data-regenerate-video]");
+      if (regenerateVideoAction) {
+        regenerateVideo(regenerateVideoAction.getAttribute("data-regenerate-video"));
+        return;
+      }
+
+      const toggleLiveAction = event.target.closest("[data-toggle-live]");
+      if (toggleLiveAction) {
+        toggleRoomLiveStatus(toggleLiveAction.getAttribute("data-toggle-live"));
+        return;
+      }
+
+      const toggleBotAction = event.target.closest("[data-toggle-bot]");
+      if (toggleBotAction) {
+        toggleRoomBot(toggleBotAction.getAttribute("data-toggle-bot"));
+        return;
+      }
+
+      const modalAction = event.target.closest("[data-modal-action]");
+      if (modalAction) {
+        openModal(modalAction.getAttribute("data-modal-action"));
+        return;
+      }
+
+      const closer = event.target.closest("[data-close]");
+      if (closer) {
+        const target = closer.getAttribute("data-close");
+        if (target === "drawer") closeDrawer();
+        if (target === "modal") closeModal();
+        return;
+      }
+
+      const row = event.target.closest("tr[data-room-id]");
+      if (row && event.target.closest(".room-cell") && !event.target.closest("button, select")) {
+        openRoom(row.getAttribute("data-room-id"));
+      }
+    }
+
+    function handleChange(event) {
+      const control = event.target;
+      if (control instanceof HTMLInputElement && control.type === "file" && control.getAttribute("data-upload-target")) {
+        const [file] = control.files || [];
+        if (!file) return;
+        const room = getRoom();
+        const draft = getBasicDraft(room);
+        const target = control.getAttribute("data-upload-target");
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (target === "thumbnail") {
+            draft.thumbnailSrc = String(reader.result || "");
+          }
+          if (target === "character") {
+            draft.characterSrc = String(reader.result || "");
+          }
+          renderDetailContent();
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      if (control instanceof HTMLInputElement && control.hasAttribute("data-queue-field")) {
+        const roomId = control.getAttribute("data-queue-room-id");
+        const field = control.getAttribute("data-queue-field");
+        const room = appData.rooms.find((item) => item.id === roomId);
+        if (!room || !field) return;
+        room.queueConfig[field] = Number(control.value) || 0;
+        renderDetailContent();
+        return;
+      }
+
+        if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement) {
+          const basicField = control.getAttribute("data-basic-field");
+          if (basicField) {
+            const room = getRoom();
+            const draft = getBasicDraft(room);
+            const previousPipeline = draft.pipeline;
+            draft[basicField] = control.value;
+            if (basicField === "status" && control instanceof HTMLSelectElement) {
+              control.className = `control-select ${roomStatusSelectClass(control.value)}`;
+            }
+            if (basicField === "pipeline" && previousPipeline !== control.value) {
+              draft.pipelineMetadata = getPipelineMetadataPreset(control.value);
+              renderDetailContent();
+            }
+            return;
+          }
+        }
+
+      if (!(control instanceof HTMLSelectElement)) return;
+      if (control.hasAttribute("data-drawer-status")) {
+        control.className = `control-select ${roomStatusSelectClass(control.value)}`;
+        return;
+      }
+      const roomId = control.getAttribute("data-room-id");
+      const selectType = control.getAttribute("data-select-type");
+      const taskId = control.getAttribute("data-task-id");
+      if (!selectType) return;
+      if (selectType === "room-status") {
+        if (!roomId) return;
+        updateRoomStatus(roomId, control.value);
+        return;
+      }
+      if (selectType === "review-status") {
+        if (!roomId) return;
+        updateRoomReviewStatus(roomId, control.value);
+        return;
+      }
+      if (selectType === "task-audit") {
+        if (!taskId) return;
+        updateTaskAudit(taskId, control.value);
+        control.className = `inline-select ${reviewStatusSelectClass(control.value)}`;
+      }
+    }
+
+    function init() {
+      renderRoomTable();
+      document.addEventListener("click", handleClick);
+      document.addEventListener("change", handleChange);
+      window.addEventListener("hashchange", applyHashState);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeDrawer();
+          closeModal();
+        }
+      });
+      if (window.location.hash) {
+        applyHashState();
+      } else {
+        renderDetailPage();
+        setPage("list");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
